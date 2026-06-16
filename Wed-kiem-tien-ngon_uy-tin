@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>KingLink - Vượt Link Kiếm Tiền</title>
+    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+    <style>
+        :root{--bg:#0a0e17;--card:#111827;--bor:#1e293b;--ac:#3b82f6;--ac2:#f59e0b;--gr:#22c55e;--rd:#ef4444;--tx:#e2e8f0;--sub:#94a3b8;--inp:#0f172a}
+        *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+        body{background:var(--bg);color:var(--tx);min-height:100vh}
+        .hdr{background:#111827;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;position:fixed;top:0;width:100%;z-index:100;border-bottom:2px solid var(--ac)}
+        .hdr-l{display:flex;align-items:center;gap:8px}
+        .logo{width:34px;height:34px;background:linear-gradient(135deg,#f59e0b,#ef4444);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;color:white}
+        .logo-t{font-size:14px;font-weight:800;color:var(--ac2)}
+        .menu-btn{font-size:22px;background:none;border:none;color:var(--tx);cursor:pointer}
+        .hdr-r{display:flex;align-items:center;gap:6px}
+        .wallet{background:var(--inp);padding:4px 10px;border-radius:20px;border:2px solid var(--gr);color:var(--gr);font-weight:bold;font-size:12px}
+        .bell{position:relative;background:none;border:none;font-size:18px;cursor:pointer;color:#f59e0b}
+        .badge{position:absolute;top:-4px;right:-6px;background:var(--rd);color:white;font-size:9px;width:16px;height:16px;border-radius:50%;display:none;align-items:center;justify-content:center;font-weight:bold}
+        .badge.show{display:flex}
+        .overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:150;display:none}.overlay.active{display:block}
+        .sidebar{position:fixed;top:0;left:-250px;width:250px;height:100%;background:#111827;z-index:200;transition:.3s;padding-top:55px;overflow-y:auto}
+        .sidebar.active{left:0}
+        .sidebar .us{padding:12px;text-align:center;border-bottom:1px solid var(--bor)}
+        .sidebar a{display:flex;align-items:center;gap:8px;padding:10px 15px;color:#cbd5e1;text-decoration:none;font-size:13px;border-left:3px solid transparent}
+        .sidebar a:hover,.sidebar a.al{border-left-color:var(--ac);color:#fff;background:rgba(59,130,246,0.1)}
+        .main{margin-top:55px;padding:10px;display:none;padding-bottom:180px}.main.active{display:block}
+        .card{background:var(--card);padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid var(--bor)}
+        .card h2{color:var(--ac);margin-bottom:8px;font-size:14px}.card p{color:var(--sub);font-size:11px;margin-bottom:6px}
+        .btn{display:inline-block;padding:8px 14px;border-radius:6px;font-weight:600;cursor:pointer;border:none;font-size:12px;text-align:center;width:100%}
+        .btn-b{background:var(--ac);color:white}.btn-g{background:var(--gr);color:white}.btn-r{background:var(--rd);color:white}.btn-o{background:var(--ac2);color:#000}.btn-p{background:#8b5cf6;color:white}.btn-gd{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000}.btn-sm{padding:3px 8px;font-size:10px;width:auto}
+        .btn:disabled{opacity:.5}
+        .fg{margin-bottom:10px}.fg label{display:block;margin-bottom:3px;font-size:11px;color:#cbd5e1}
+        .fg input,.fg select,.fg textarea{width:100%;padding:8px;background:var(--inp);border:1px solid var(--bor);color:white;border-radius:5px;font-size:12px;outline:none;margin-bottom:3px}
+        .auth-box{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center;padding:15px;overflow-y:auto}
+        .auth-inner{background:var(--card);padding:20px 16px;border-radius:14px;max-width:360px;width:100%;border:1px solid var(--bor)}
+        .auth-inner h2{text-align:center;color:var(--ac2);font-size:18px}
+        .auth-tabs{display:flex;gap:6px;margin-bottom:15px}
+        .auth-tab{flex:1;padding:7px;text-align:center;background:var(--inp);border:1px solid var(--bor);border-radius:5px;cursor:pointer;font-weight:600;font-size:12px;color:var(--sub)}
+        .auth-tab.active{background:var(--ac);color:white}
+        .auth-form{display:none}.auth-form.active{display:block}
+        .toast{position:fixed;top:15px;left:50%;transform:translateX(-50%);background:#1e293b;color:white;padding:8px 16px;border-radius:6px;z-index:9999;font-weight:600;border:1px solid var(--ac);font-size:12px;display:none;max-width:90%;text-align:center}
+        .banner{background:linear-gradient(135deg,#f59e0b20,#ef444420);border:1px solid var(--ac2);padding:12px;border-radius:10px;text-align:center;margin-bottom:10px}
+        .banner .amt{font-size:28px;font-weight:800;color:var(--gr)}
+        .plat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+        .plat-opt{background:var(--inp);padding:8px;border-radius:6px;border:2px solid var(--bor);text-align:center;cursor:pointer}
+        .plat-opt.sel{border-color:var(--ac);background:rgba(59,130,246,0.1)}
+        .plat-opt .pn{font-weight:bold;color:var(--ac2);font-size:11px}.plat-opt .pr{color:var(--gr);font-size:9px}
+        .timer{color:#f59e0b;font-weight:bold;font-size:14px;text-align:center;margin:8px 0;display:none;background:rgba(245,158,11,0.1);padding:8px;border-radius:6px}.timer.show{display:block}
+        .flip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+        .flip-card{background:linear-gradient(135deg,#1e3a8a,#3b82f6);border:2px solid #60a5fa;border-radius:8px;height:95px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;color:white}
+        .flip-card.win{background:#14532d;border-color:#22c55e}.flip-card.lose{background:#451a1a;border-color:#ef4444}.flip-card.troll{background:#3f3f46;border-color:#f59e0b}
+        .chat-box{position:fixed;bottom:0;left:0;width:100%;background:#111827;border-top:2px solid var(--ac);z-index:50}
+        .chat-h{padding:6px 12px;display:flex;justify-content:space-between;cursor:pointer;background:#1e293b}.chat-h h4{color:var(--ac);font-size:12px}
+        .chat-m{height:150px;overflow-y:auto;padding:6px}
+        .chat-i{display:flex;padding:6px;gap:4px;border-top:1px solid var(--bor)}
+        .chat-i input{flex:1;padding:5px 8px;background:var(--inp);border:1px solid var(--bor);color:white;border-radius:12px;font-size:11px;outline:none;margin:0}
+        .chat-i button{padding:5px 12px;border-radius:12px;background:var(--ac);color:white;border:none;cursor:pointer;font-size:10px}
+        .footer{background:linear-gradient(135deg,#111827,#1e293b);padding:12px;text-align:center;border-top:2px solid var(--ac2);margin-top:15px}
+        .footer h3{color:var(--ac2);font-size:14px}.footer p{color:var(--sub);font-size:10px}
+        table{width:100%;border-collapse:collapse;font-size:9px}th,td{padding:4px 6px;border:1px solid var(--bor)}th{background:var(--inp);color:var(--ac)}
+        .warn{background:rgba(245,158,11,0.1);border-left:3px solid var(--ac2);padding:8px;border-radius:5px;margin:8px 0}
+        .danger{background:rgba(239,68,68,0.1);border-left:3px solid var(--rd);padding:8px;border-radius:5px;margin:8px 0}
+        .cap-box{display:flex;justify-content:center;margin:8px 0;min-height:70px}
+        .link-t{color:var(--ac);cursor:pointer;font-size:10px;text-align:center;margin-top:8px;display:block}
+        .ref-box{background:linear-gradient(135deg,#f59e0b20,#ef444420);border:2px solid var(--ac2);padding:15px;border-radius:12px;text-align:center;margin-bottom:12px}
+        .ref-box .ref-code{font-size:24px;font-weight:800;color:var(--ac2);letter-spacing:2px;margin:8px 0;background:var(--inp);padding:8px;border-radius:6px}
+        .ref-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
+        .ref-stat{background:var(--inp);padding:8px;border-radius:6px;text-align:center}
+        .ref-stat .rs-val{font-size:16px;font-weight:bold;color:var(--ac2)}.ref-stat .rs-lbl{font-size:9px;color:var(--sub)}
+        .ref-info{background:rgba(59,130,246,0.1);border-left:3px solid var(--ac);padding:10px;border-radius:5px;margin:8px 0}
+        .ref-info p{color:#93c5fd;font-size:10px;margin:2px 0}
+        .share-box{display:flex;gap:6px;margin:8px 0}
+        .share-box input{flex:1;padding:8px;background:var(--inp);border:1px solid var(--bor);color:var(--ac2);border-radius:5px;font-size:11px}
+        .share-box button{padding:8px 12px;background:var(--ac);color:white;border:none;border-radius:5px;cursor:pointer;font-weight:600;font-size:11px}
+        .math-popup{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:500;display:none;align-items:center;justify-content:center}
+        .math-popup.active{display:flex}
+        .math-box{background:var(--card);padding:25px;border-radius:14px;text-align:center;border:2px solid var(--ac2);max-width:350px;width:90%}
+        .math-box h3{color:var(--ac2);margin-bottom:10px}
+        .math-box .math-question{font-size:32px;font-weight:bold;color:var(--tx);margin:15px 0}
+        .math-box input{width:100%;padding:12px;background:var(--inp);border:2px solid var(--bor);color:white;border-radius:8px;font-size:18px;text-align:center;outline:none}
+        .math-box .math-result{font-size:14px;margin-top:10px}
+        .countdown-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:500;display:none;align-items:center;justify-content:center;flex-direction:column}
+        .countdown-overlay.active{display:flex}
+        .countdown-box{background:var(--card);padding:30px;border-radius:16px;text-align:center;border:2px solid var(--ac2);max-width:400px;width:90%}
+        .countdown-box .big-number{font-size:80px;font-weight:800;color:var(--ac2);animation:pulse 1s infinite}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+        .countdown-box .info-text{font-size:16px;color:var(--gr);margin:10px 0}
+    </style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<!-- MATH CAPTCHA -->
+<div class="math-popup" id="mathPopup"><div class="math-box"><h3>🧮 XÁC MINH</h3><p style="color:var(--sub);font-size:12px">Giải phép tính:</p><div class="math-question" id="mathQuestion">?</div><input type="number" id="mathAnswer" placeholder="Kết quả..."><p class="math-result" id="mathResult"></p><button class="btn btn-g" onclick="checkMathAnswer()" style="margin-top:10px">✅ XÁC NHẬN</button><button class="btn btn-r btn-sm" onclick="closeMathPopup()" style="margin-top:5px;width:auto">❌ HỦY</button></div></div>
+
+<!-- COUNTDOWN -->
+<div class="countdown-overlay" id="countdownOverlay"><div class="countdown-box"><h3 style="color:var(--ac2)">💰 ĐIỂM ĐANG ĐƯỢC THÊM</h3><p class="info-text" id="countdownInfo">+10,000đ</p><div class="big-number" id="countdownNumber">3</div><p style="color:var(--sub);font-size:12px">Đang chuyển đến trang xác nhận...</p></div></div>
+
+<!-- AUTH -->
+<div class="auth-box" id="authBox"><div class="auth-inner"><div style="text-align:center;margin-bottom:12px"><div class="logo" style="margin:0 auto 8px">👑</div><h2>KingLink</h2><p style="color:var(--sub);font-size:10px">Vượt link kiếm tiền - Rút về tài khoản</p></div><div class="auth-tabs"><div class="auth-tab active" onclick="swTab('login')">Đăng Nhập</div><div class="auth-tab" onclick="swTab('reg')">Đăng Ký</div></div><div class="auth-form active" id="f-login"><div class="fg"><label>Email hoặc Mã Admin</label><input id="l-email"></div><div class="fg"><label>Mật khẩu</label><input type="password" id="l-pass"></div><div class="cap-box"><div class="h-captcha" data-sitekey="1bd8e7cc-e7c0-4d70-8bf4-e1e6c3c881e2" data-callback="onLoginCap" id="hcap-login"></div></div><button class="btn btn-b" onclick="doLogin()">🔐 ĐĂNG NHẬP</button><span class="link-t" onclick="swTab('forgot')">Quên mật khẩu?</span></div><div class="auth-form" id="f-reg"><div class="fg"><label>Email</label><input type="email" id="r-email"></div><div class="fg"><label>SĐT</label><input type="tel" id="r-phone"></div><div class="fg"><label>Mật khẩu</label><input type="password" id="r-pass"></div><div class="fg"><label>Nhập lại</label><input type="password" id="r-pass2"></div><div class="cap-box"><div class="h-captcha" data-sitekey="1bd8e7cc-e7c0-4d70-8bf4-e1e6c3c881e2" data-callback="onRegCap" id="hcap-reg"></div></div><button class="btn btn-g" onclick="doReg()">📝 ĐĂNG KÝ</button></div><div class="auth-form" id="f-forgot"><p style="text-align:center;color:var(--sub);font-size:11px">Nhập email lấy lại MK</p><div class="fg"><label>Email</label><input type="email" id="f-email"></div><button class="btn btn-o" onclick="doForgot()">📧 GỬI</button><span class="link-t" onclick="swTab('login')">← Quay lại</span></div></div></div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+    <div class="hdr"><div class="hdr-l"><button class="menu-btn" onclick="toggleSide()">☰</button><div class="logo">👑</div><span class="logo-t">KingLink</span></div><div class="hdr-r"><button class="bell" onclick="toggleNotif()">🔔<span class="badge" id="badge">0</span></button><div class="wallet">💰 <span id="balTop">0</span>đ</div></div></div>
+    <div class="overlay" id="overlay" onclick="toggleSide()"></div>
+    <div class="sidebar" id="sidebar"><div class="us"><div class="av" style="width:38px;height:38px;background:var(--ac);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:16px;color:white">👤</div><div id="sideName" style="font-weight:bold;font-size:13px">User</div></div>
+        <a href="#" class="al" onclick="goPage('home',this)">🏠 Trang Chủ</a>
+        <a href="#" onclick="goPage('tasks',this)">🔗 Vượt Link</a>
+        <a href="#" onclick="goPage('lb',this)">🏆 Bảng Xếp Hạng</a>
+        <a href="#" onclick="goPage('flip',this)">🃏 Lật Thẻ</a>
+        <a href="#" onclick="goPage('ref',this)">👥 Giới Thiệu</a>
+        <a href="#" onclick="goPage('wd',this)">💳 Rút Tiền</a>
+        <a href="#" onclick="goPage('hist',this)">📜 Lịch Sử</a>
+        <a href="#" onclick="goPage('gc',this)">🎁 Giftcode</a>
+        <a href="#" onclick="goPage('notif',this)">🔔 Thông Báo</a>
+        <a href="#" id="adminLink" style="display:none;color:#f59e0b" onclick="goPage('admin',this)">⚙️ Admin</a>
+        <a href="#" style="color:#ef4444;margin-top:8px" onclick="doLogout()">🚪 Đăng Xuất</a>
+    </div>
+    <div id="notifPop" style="position:fixed;top:50px;right:6px;width:270px;max-height:320px;background:#1e293b;border:2px solid var(--ac2);border-radius:10px;z-index:300;overflow-y:auto;display:none;padding:10px"><h4 style="color:var(--ac2);font-size:12px">📬 Thông báo</h4><div id="notifList"></div></div>
+
+    <!-- HOME -->
+    <div class="main active" id="p-home"><div class="banner"><h3>💰 SỐ DƯ</h3><div class="amt"><span id="balHome">0</span>đ</div></div><div class="card"><h2>📢 THÔNG BÁO</h2><p id="sysNotice" style="color:#fbbf24"></p></div><div class="card"><h2>🎁 GIFTCODE</h2><div style="display:flex;gap:5px"><input id="gcInput" style="flex:1;text-transform:uppercase"><button class="btn btn-o" onclick="doGc()" style="width:auto">NHẬN</button></div></div><div class="footer"><div style="font-size:24px">👑</div><h3>KingLink</h3></div></div>
+
+    <!-- TASKS -->
+    <div class="main" id="p-tasks"><div class="card"><h2>🔗 VƯỢT LINK</h2><p style="color:#86efac;font-size:10px">💰 Cộng điểm ngay | 🔒 Chống gian lận</p><p>Còn: <b id="taskRem" style="color:#f59e0b">2/2</b> | TB: <b id="devTask">0/4</b></p><p style="color:var(--ac2);font-weight:bold;font-size:11px">📌 Chọn nền tảng:</p><div class="plat-grid" id="platGrid"></div><button class="btn btn-b" id="taskBtn" onclick="handleTaskButton()">🚀 VƯỢT LINK NGAY</button></div></div>
+
+    <!-- FLIP -->
+    <div class="main" id="p-flip"><div class="card"><h2>🃏 LẬT THẺ</h2><p>100 lần→50k! | Free:<b id="freeFlips">0</b></p><div style="display:flex;gap:6px;margin-bottom:10px"><select id="flipBet" style="flex:1;padding:7px;background:var(--inp);border:1px solid var(--bor);color:white;border-radius:5px;font-size:11px"><option value="1000">1k</option><option value="2000">2k</option><option value="5000">5k</option><option value="10000">10k</option></select><button class="btn btn-p" id="btnFlip" onclick="startFlip()" style="width:auto">🎮 CƯỢC</button></div><div class="flip-grid" id="flipGrid"></div></div></div>
+
+    <!-- LEADERBOARD -->
+    <div class="main" id="p-lb"><div class="card"><h2>🏆 BẢNG XẾP HẠNG</h2><p style="color:#fcd34d;font-size:10px">Cần 20 link|🥇20k+3 lật|🥈15k+2 lật</p><table><thead><tr><th>Hạng</th><th>Người chơi</th><th>Link</th></tr></thead><tbody id="lbBody"></tbody></table></div></div>
+
+    <!-- REFERRAL -->
+    <div class="main" id="p-ref"><div class="card"><h2>👥 GIỚI THIỆU</h2><div class="ref-box"><p style="color:var(--ac2);font-weight:bold;font-size:14px">🎯 MÃ CỦA BẠN</p><div class="ref-code" id="refCode">------</div><div class="share-box"><input type="text" id="refLink" readonly><button onclick="copyRef()">📋 SAO CHÉP</button></div></div><div class="ref-stats"><div class="ref-stat"><div class="rs-val" id="refCount">0</div><div class="rs-lbl">Đã mời</div></div><div class="ref-stat"><div class="rs-val" id="refEarn">0đ</div><div class="rs-lbl">Thưởng</div></div><div class="ref-stat"><div class="rs-val" id="refToday">0/5</div><div class="rs-lbl">Hôm nay</div></div></div><div class="ref-info"><p>✅ Mời bạn→<b>+20đ</b>,họ<b>+10đ</b></p><p>✅ <b>5% hoa hồng</b></p><p>⚠️ Giới hạn<b>5 lượt/ngày</b></p></div></div></div>
+
+    <!-- WITHDRAW -->
+    <div class="main" id="p-wd"><div class="card"><h2>💳 RÚT TIỀN</h2><p style="color:#f59e0b;font-size:11px">Tối thiểu 20,000đ</p><div class="warn"><p style="color:#fcd34d;font-size:10px">⏰ TT 5-7 ngày</p></div><div class="fg"><label>PT</label><select id="wdMethod" onchange="onWd()"><option value="momo">MoMo</option><option value="zalopay">ZaloPay</option><option value="bank">NH</option><option value="viettel">Viettel</option><option value="garena">Garena</option><option value="zing">Zing</option><option value="robux_real">Robux</option><option value="robux_cheap">Robux Rẻ</option></select></div><div id="wdN"><div class="fg"><label id="wdL">STK/SĐT</label><input id="wdAcc"></div><div class="fg"><label>Tiền</label><input type="number" id="wdAmt" min="20000"></div></div><div id="wdR" style="display:none"><div class="fg"><label>ID Roblox</label><input id="rbId"></div><div class="fg"><label>Gói</label><select id="rbPkg"></select></div></div><div id="rbW" class="danger" style="display:none"><b style="color:#fca5a5;font-size:11px">⚠️!</b><div style="display:flex;gap:4px;margin-top:6px"><button class="btn btn-sm" style="background:#475569;color:white;width:auto" onclick="cancelRb()">QUAY LẠI</button><button class="btn btn-r btn-sm" style="width:auto" onclick="okRb()">CHẤP NHẬN</button></div></div><button class="btn btn-g" id="wdBtn" onclick="doWd()" style="margin-top:8px">📤 GỬI</button></div></div>
+
+    <!-- HISTORY -->
+    <div class="main" id="p-hist"><div class="card"><h2>📜 LỊCH SỬ</h2><div style="display:flex;gap:6px;margin-bottom:8px"><button class="btn btn-b btn-sm" onclick="shHist('all')">All</button><button class="btn btn-g btn-sm" onclick="shHist('task')">Link</button><button class="btn btn-r btn-sm" onclick="shHist('wd')">Rút</button></div><div id="histList"></div></div></div>
+
+    <!-- GIFTCODE -->
+    <div class="main" id="p-gc"><div class="card"><h2>🎁 GIFTCODE</h2><div style="display:flex;gap:5px"><input id="gcPage" style="flex:1;text-transform:uppercase"><button class="btn btn-o" onclick="doGcPage()" style="width:auto">NHẬN</button></div></div></div>
+
+    <!-- NOTIF -->
+    <div class="main" id="p-notif"><div class="card"><h2>🔔 THÔNG BÁO</h2><div id="allNotifs"></div></div></div>
+
+    <!-- ADMIN -->
+    <div class="main" id="p-admin"><div class="card" style="border:2px solid var(--ac2)"><h2 style="color:var(--ac2)">⚙️ ADMIN</h2></div><div class="card" style="border:2px solid var(--ac2)"><h2 style="color:var(--ac2)">🔗 CẤU HÌNH LINK</h2><div class="fg"><label>Link Rút Gọn</label><input id="adShortLink"></div><div class="fg"><label>Link Đích (trang web chính)</label><input id="adFinalLink"></div><button class="btn btn-g" onclick="adSaveLinks()">💾 LƯU</button></div><div class="card" style="border:2px solid var(--ac2)"><h2 style="color:var(--ac2)">📋 NỀN TẢNG</h2><table><thead><tr><th>Tên</th><th>URL</th><th>Thưởng</th></tr></thead><tbody id="adLinkTable"></tbody></table></div></div>
+</div>
+
+<!-- CHAT -->
+<div class="chat-box"><div class="chat-h" onclick="tgChat()"><h4>💬 Chat</h4><span id="chIcon">▼</span></div><div id="chBody"><div class="chat-m" id="chMsgs"></div><div class="chat-i"><input id="chInput" onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()">Gửi</button></div></div></div>
+
+<script>
+// ==================== DATA ====================
+const AE="quyen_admin_la_vo_doi",AP="Minhhuy11@";
+const defP={layma:{n:'Layma',u:'https://layma.com',r:10000,w:0,d:2},uptolink:{n:'Uptolink',u:'https://uptolink.com',r:10000,w:0,d:2},link4m:{n:'Link4m',u:'https://link4m.com',r:10000,w:0,d:2},yeumoney:{n:'Yeumoney',u:'https://yeumoney.com',r:10000,w:0,d:2},linkreviewtot:{n:'Link Review Tot',u:'https://linkreviewtot.com',r:10000,w:0,d:2},trafficvn:{n:'Traffic.vn',u:'https://traffic.vn',r:10000,w:0,d:2},nhapma:{n:'Nhap Ma',u:'https://nhapma.com',r:10000,w:0,d:2},taplayma:{n:'Taplayma',u:'https://taplayma.com',r:10000,w:0,d:2}};
+const rbD={real:[{r:55,p:25000,l:'55 Robux-25k'},{r:145,p:55000,l:'145 Robux-55k'},{r:300,p:100000,l:'300 Robux-100k'}],cheap:[{r:65,p:13000,l:'65 Robux-13k'},{r:130,p:23000,l:'130 Robux-23k'},{r:325,p:53000,l:'325 Robux-53k'},{r:650,p:100000,l:'650 Robux-100k'}]};
+const cardM=['viettel','garena','zing'];
+const rws=[{n:'Cái Nịt🎀',t:'lose',v:0,w:60,i:'🎀'},{n:'+30đ💰',t:'win',v:30,w:50,i:'💰'},{n:'+500đ💵',t:'win',v:500,w:30,i:'💵'},{n:'Cục Xít💩',t:'troll',v:0,w:50,i:'💩'},{n:'Mãi Ỉu😢',t:'lose',v:0,w:40,i:'😢'}];
+
+function init(){
+    if(!localStorage.getItem('ku')) localStorage.setItem('ku',JSON.stringify([{e:AE,ph:'0',pw:AP,did:'adm',bal:999999,dtc:0,ltd:'',mtc:0,tm:'',pc:{},ban:false,gcu:[],adm:true,fc:0,fw:0,g100:false,ff:0,lbr:false,refCode:'ADMIN01',referredBy:null,referralBonusReceived:true}]));
+    if(!localStorage.getItem('kn')) localStorage.setItem('kn',JSON.stringify([]));
+    if(!localStorage.getItem('kg')) localStorage.setItem('kg',JSON.stringify({WELCOME:{reward:5000,used:0,limit:100}}));
+    if(!localStorage.getItem('kw')) localStorage.setItem('kw',JSON.stringify([]));
+    if(!localStorage.getItem('kc')) localStorage.setItem('kc',JSON.stringify([]));
+    if(!localStorage.getItem('ks')) localStorage.setItem('ks','Chào mừng đến KingLink!');
+    if(!localStorage.getItem('kh')) localStorage.setItem('kh',JSON.stringify([]));
+    if(!localStorage.getItem('kp')) localStorage.setItem('kp',JSON.stringify(defP));
+    if(!localStorage.getItem('klm')) localStorage.setItem('klm',JSON.stringify({md:2,mdev:4}));
+    if(!localStorage.getItem('kdt')) localStorage.setItem('kdt',JSON.stringify({}));
+    if(!localStorage.getItem('kdu')) localStorage.setItem('kdu',JSON.stringify({}));
+    if(!localStorage.getItem('klr')) localStorage.setItem('klr',JSON.stringify({}));
+    if(!localStorage.getItem('kr')) localStorage.setItem('kr',JSON.stringify({}));
+    if(!localStorage.getItem('kref_daily')) localStorage.setItem('kref_daily',JSON.stringify({}));
+    if(!localStorage.getItem('kref_ip')) localStorage.setItem('kref_ip',JSON.stringify({}));
+    if(!localStorage.getItem('adminLinks')) localStorage.setItem('adminLinks',JSON.stringify({short:'',final:'https://huygame2011-wq.github.io/Wed-kiem-tien-online-uy-tin/'}));
+}init();
+
+let cur=JSON.parse(localStorage.getItem('kcur'))||null;
+let users=JSON.parse(localStorage.getItem('ku'))||[];
+let notifs=JSON.parse(localStorage.getItem('kn'))||[];
+let codes=JSON.parse(localStorage.getItem('kg'))||{};
+let wds=JSON.parse(localStorage.getItem('kw'))||[];
+let chats=JSON.parse(localStorage.getItem('kc'))||[];
+let sys=localStorage.getItem('ks')||'';
+let hist=JSON.parse(localStorage.getItem('kh'))||[];
+let plats=JSON.parse(localStorage.getItem('kp'))||defP;
+let limits=JSON.parse(localStorage.getItem('klm'))||{md:2,mdev:4};
+let devTasks=JSON.parse(localStorage.getItem('kdt'))||{};
+let devUsers=JSON.parse(localStorage.getItem('kdu'))||{};
+let lbR=JSON.parse(localStorage.getItem('klr'))||{};
+let refData=JSON.parse(localStorage.getItem('kr'))||{};
+let refDaily=JSON.parse(localStorage.getItem('kref_daily'))||{};
+let refIpLog=JSON.parse(localStorage.getItem('kref_ip'))||{};
+let adminLinks=JSON.parse(localStorage.getItem('adminLinks'))||{short:'',final:'https://huygame2011-wq.github.io/Wed-kiem-tien-online-uy-tin/'};
+let selP='layma',fa=false,fl=false,rbo=false;
+let loginCap=false,regCap=false;
+let mathAnswer=0,lastTaskTime=0;
+
+function onLoginCap(t){loginCap=true;showToast('✅ Xác minh thành công!')}
+function onRegCap(t){regCap=true;showToast('✅ Xác minh thành công!')}
+
+function save(){localStorage.setItem('ku',JSON.stringify(users));localStorage.setItem('kcur',JSON.stringify(cur));localStorage.setItem('kn',JSON.stringify(notifs));localStorage.setItem('kg',JSON.stringify(codes));localStorage.setItem('kw',JSON.stringify(wds));localStorage.setItem('kc',JSON.stringify(chats));localStorage.setItem('ks',sys);localStorage.setItem('kh',JSON.stringify(hist));localStorage.setItem('kp',JSON.stringify(plats));localStorage.setItem('klm',JSON.stringify(limits));localStorage.setItem('kdt',JSON.stringify(devTasks));localStorage.setItem('kdu',JSON.stringify(devUsers));localStorage.setItem('klr',JSON.stringify(lbR));localStorage.setItem('kr',JSON.stringify(refData));localStorage.setItem('kref_daily',JSON.stringify(refDaily));localStorage.setItem('kref_ip',JSON.stringify(refIpLog));localStorage.setItem('adminLinks',JSON.stringify(adminLinks))}
+function toast(m,d=2500){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',d)}
+function an(e,m){notifs.unshift({id:Date.now(),user:e||'all',msg:m,time:new Date().toLocaleString('vi-VN')});save();upBadge()}
+function ah(e,tp,amt,det){hist.unshift({id:Date.now(),email:e,type:tp,amount:amt,detail:det,time:new Date().toLocaleString('vi-VN')});save()}
+function ub(){if(!cur)return;const b=cur.bal.toLocaleString();document.getElementById('balTop').textContent=b;document.getElementById('balHome').textContent=b}
+function upBadge(){const n=(cur?notifs.filter(x=>x.user==='all'||x.user===cur.e):[]).length;const b=document.getElementById('badge');if(n>0){b.textContent=n>99?'99+':n;b.classList.add('show')}else b.classList.remove('show')}
+function getDid(){let id=localStorage.getItem('kfp');if(!id){id='d'+Date.now()+Math.random().toString(36).substr(2,6);localStorage.setItem('kfp',id)}return id}
+function getM(){return new Date().getMonth()+1}
+function gdtt(){const today=new Date().toLocaleDateString();if(devTasks._date!==today){devTasks={_date:today};save()}return devTasks[getDid()]||0}
+function idt(){const today=new Date().toLocaleDateString();if(devTasks._date!==today){devTasks={_date:today}}devTasks[getDid()]=(devTasks[getDid()]||0)+1;save()}
+function selPlat(k){selP=k;document.querySelectorAll('.plat-opt').forEach(x=>x.classList.remove('sel'));document.getElementById('po-'+k)?.classList.add('sel')}
+function utU(){if(!cur||cur.adm){document.getElementById('taskRem').textContent='Admin';document.getElementById('taskBtn').disabled=true;return}const today=new Date().toLocaleDateString();if(cur.ltd!==today){cur.dtc=0;cur.ltd=today;if(!cur.pc)cur.pc={};save()}const r=limits.md-(cur.dtc||0);document.getElementById('taskRem').textContent=r+'/'+limits.md;document.getElementById('devTask').textContent=gdtt()+'/'+limits.mdev;const btn=document.getElementById('taskBtn');const cd=(Date.now()-lastTaskTime<30000);if(r<=0||gdtt()>=limits.mdev||cd){btn.disabled=true;btn.textContent=cd?'⏳ CHỜ 30s':'HẾT LƯỢT'}else{btn.disabled=false;btn.textContent='🚀 VƯỢT LINK NGAY'}}
+function rP(){const c=document.getElementById('platGrid');c.innerHTML=Object.keys(plats).map(k=>{const p=plats[k];const pc=(cur&&cur.pc)?(cur.pc[k]||0):0;const rem=Math.max(0,(p.d||2)-pc);return`<div class="plat-opt ${k===selP?'sel':''}" id="po-${k}" onclick="selPlat('${k}')"><div class="pn">🔗${p.n}</div><div class="pr">+${(p.r||10000).toLocaleString()}đ</div><div style="font-size:8px;color:var(--sub)">Còn:${rem}/${p.d||2}</div></div>`}).join('')}
+function gRw(){const tw=rws.reduce((s,r)=>s+r.w,0);let rand=Math.random()*tw;for(const r of rws){rand-=r.w;if(rand<=0)return r}return rws[0]}
+function rFlip(){document.getElementById('flipGrid').innerHTML=[1,2,3,4,5].map(i=>`<div class="flip-card" id="fc${i}" onclick="flip(${i})"><span style="font-size:24px">❓</span></div>`).join('')}
+
+// ==================== STORAGE LISTENER (Nhận tín hiệu từ confirm.html) ====================
+window.addEventListener('storage',function(e){
+    if(e.key==='kl_task_completed'){
+        try{
+            const data=JSON.parse(e.newValue);
+            if(data&&data.userId&&data.amount){
+                users=JSON.parse(localStorage.getItem('ku')||'[]');
+                cur=users.find(u=>u.e===data.userId)||cur;
+                save();ub();utU();rP();upBadge();
+                an(data.userId,'✅ +'+data.amount.toLocaleString()+'đ từ '+(data.platform||'vượt link')+'!');
+                ah(data.userId,'task',data.amount,'Vượt link '+(data.platform||''));
+                showToast('✅ +'+data.amount.toLocaleString()+'đ!');
+                addReferralCommission(data.userId,data.amount);
+                checkReferralBonus(data.userId);
+            }
+            localStorage.removeItem('kl_task_completed');
+        }catch(e){}
+    }
+});
+
+// ==================== TASK FLOW ====================
+function handleTaskButton(){
+    if(!cur||cur.ban||cur.adm)return;
+    const today=new Date().toLocaleDateString();if(cur.ltd!==today){cur.dtc=0;cur.ltd=today;if(!cur.pc)cur.pc={}}
+    const p=plats[selP];if(!p)return;
+    const pc=(cur.pc&&cur.pc[selP])?cur.pc[selP]:0;if(pc>=(p.d||2))return toast('⚠️ Hết lượt!');
+    if((cur.dtc||0)>=limits.md||gdtt()>=limits.mdev)return toast('⚠️ Hết!');
+    if(Date.now()-lastTaskTime<30000)return toast('⚠️ Chờ 30 giây!');
+    showMathCaptcha();
+}
+function showMathCaptcha(){
+    const a=Math.floor(Math.random()*50)+1,b=Math.floor(Math.random()*50)+1,op=Math.random()<0.5?'+':'-';
+    mathAnswer=op==='+'?a+b:a-b;
+    document.getElementById('mathQuestion').textContent=a+' '+op+' '+b+' = ?';
+    document.getElementById('mathAnswer').value='';document.getElementById('mathResult').textContent='';
+    document.getElementById('mathPopup').classList.add('active');
+}
+function checkMathAnswer(){
+    if(parseInt(document.getElementById('mathAnswer').value)===mathAnswer){
+        document.getElementById('mathPopup').classList.remove('active');
+        startCountdownAndOpenLink();
+    }else{
+        document.getElementById('mathResult').textContent='❌ Sai! Thử lại.';document.getElementById('mathResult').style.color='var(--rd)';
+        document.getElementById('mathAnswer').value='';document.getElementById('mathAnswer').focus();
+    }
+}
+function closeMathPopup(){document.getElementById('mathPopup').classList.remove('active')}
+function startCountdownAndOpenLink(){
+    const overlay=document.getElementById('countdownOverlay'),numberEl=document.getElementById('countdownNumber'),infoEl=document.getElementById('countdownInfo');
+    const reward=plats[selP]?.r||10000;
+    infoEl.textContent='+'+reward.toLocaleString()+'đ đang được thêm...';
+    overlay.classList.add('active');
+    let count=3;numberEl.textContent=count;
+    const token='tk_'+Date.now()+'_'+Math.random().toString(36).substr(2,9);
+    const interval=setInterval(()=>{count--;numberEl.textContent=count;if(count<=0){clearInterval(interval);overlay.classList.remove('active');
+        const confirmUrl='confirm.html?uid='+encodeURIComponent(cur.e)+'&amount='+reward+'&plat='+encodeURIComponent(plats[selP].n)+'&token='+token+'&t='+Date.now();
+        const tw=window.open(confirmUrl,'_blank');
+        if(tw){idt();lastTaskTime=Date.now();save();utU();rP();toast('⏳ Đang chờ xác nhận...');}
+        else{toast('⚠️ Cho phép pop-up!');utU();}
+    }},1000);
+}
+
+// ==================== REFERRAL ====================
+function genRefCode(email){if(!email)return'------';return email.split('@')[0].substring(0,4).toUpperCase()+Math.random().toString(36).substring(2,6).toUpperCase()}
+function getMyRefCode(){if(!cur||cur.adm)return'------';if(!cur.refCode){cur.refCode=genRefCode(cur.e);save()}return cur.refCode}
+function renderRefPage(){if(!cur||cur.adm)return;const rc=getMyRefCode();document.getElementById('refCode').textContent=rc;document.getElementById('refLink').value=window.location.origin+window.location.pathname+'?ref='+rc;const myRef=refData[cur.e]||{referees:[],earnings:0,commissionEarnings:0};document.getElementById('refCount').textContent=myRef.referees?myRef.referees.length:0;document.getElementById('refEarn').textContent=((myRef.earnings||0)+(myRef.commissionEarnings||0)).toLocaleString()+'đ';const today=new Date().toLocaleDateString();if(refDaily._date!==today){refDaily={_date:today};save()}document.getElementById('refToday').textContent=(refDaily[cur.e]||0)+'/5'}
+function copyRef(){document.getElementById('refLink').select();document.execCommand('copy');showToast('✅ Đã sao chép!')}
+function processReferral(newEmail,refCode){let ref=null;for(const u of users){if(u.refCode===refCode&&!u.adm&&u.e!==newEmail){ref=u;break}}if(!ref)return false;const today=new Date().toLocaleDateString();if(refDaily._date!==today){refDaily={_date:today}}if((refDaily[ref.e]||0)>=5)return false;const did=getDid();if(refIpLog[did]&&refIpLog[did]!==newEmail&&Date.now()-refIpLog[did+'_time']<3600000)return false;refIpLog[did]=newEmail;refIpLog[did+'_time']=Date.now();if(!refData[ref.e])refData[ref.e]={referees:[],earnings:0,commissionEarnings:0};if(refData[ref.e].referees.find(r=>r.email===newEmail))return false;refData[ref.e].referees.push({email:newEmail,joinDate:new Date().toLocaleDateString('vi-VN'),commission:0,taskCompleted:false});refDaily[ref.e]=(refDaily[ref.e]||0)+1;const nu=users.find(u=>u.e===newEmail);if(nu){nu.referredBy=refCode;nu.referralBonusReceived=false}save();an(ref.e,'👥 Có người mới đăng ký!');return true}
+function checkReferralBonus(userEmail){const user=users.find(u=>u.e===userEmail);if(!user||!user.referredBy||user.referralBonusReceived)return;if((user.mtc||0)<1)return;let ref=null;for(const u of users){if(u.refCode===user.referredBy&&!u.adm){ref=u;break}}if(!ref)return;ref.bal+=20;if(!refData[ref.e])refData[ref.e]={referees:[],earnings:0,commissionEarnings:0};refData[ref.e].earnings=(refData[ref.e].earnings||0)+20;const re=refData[ref.e].referees.find(r=>r.email===userEmail);if(re)re.taskCompleted=true;user.bal+=10;user.referralBonusReceived=true;save();an(ref.e,'🎁+20đ!');an(userEmail,'🎁+10đ!')}
+function addReferralCommission(userEmail,taskReward){const user=users.find(u=>u.e===userEmail);if(!user||!user.referredBy)return;let ref=null;for(const u of users){if(u.refCode===user.referredBy&&!u.adm){ref=u;break}}if(!ref)return;const com=Math.floor(taskReward*0.05);if(com<=0)return;ref.bal+=com;if(!refData[ref.e])refData[ref.e]={referees:[],earnings:0,commissionEarnings:0};refData[ref.e].commissionEarnings=(refData[ref.e].commissionEarnings||0)+com;const re=refData[ref.e].referees.find(r=>r.email===userEmail);if(re)re.commission=(re.commission||0)+com;save()}
+
+// ==================== AUTH ====================
+function swTab(t){document.querySelectorAll('.auth-tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.auth-form').forEach(x=>x.classList.remove('active'));loginCap=false;regCap=false;if(typeof hcaptcha!=='undefined'){try{hcaptcha.reset('hcap-login');hcaptcha.reset('hcap-reg')}catch(e){}}if(t==='login'){document.querySelector('.auth-tab:nth-child(1)').classList.add('active');document.getElementById('f-login').classList.add('active')}else if(t==='reg'){document.querySelector('.auth-tab:nth-child(2)').classList.add('active');document.getElementById('f-reg').classList.add('active')}else{document.getElementById('f-forgot').classList.add('active')}}
+function doReg(){if(!regCap)return toast('⚠️ CAPTCHA!');const em=document.getElementById('r-email').value.trim().toLowerCase(),ph=document.getElementById('r-phone').value.trim(),pw=document.getElementById('r-pass').value,cf=document.getElementById('r-pass2').value;if(!em||!ph||!pw||!cf)return toast('⚠️ Điền đủ!');if(!em.includes('@'))return toast('⚠️ Email!');if(pw.length<6)return toast('⚠️ MK!');if(pw!==cf)return toast('⚠️ Khớp!');if(users.find(u=>u.e===em))return toast('⚠️ Tồn tại!');const did=getDid();if(devUsers[did]&&devUsers[did]!==em)return toast('🚫 TB đã có TK!',5000);const nu={e:em,ph:ph,pw:pw,did,bal:0,dtc:0,ltd:'',mtc:0,tm:getM(),pc:{},ban:false,gcu:[],adm:false,fc:0,fw:0,g100:false,ff:0,lbr:false,refCode:genRefCode(em),referredBy:null,referralBonusReceived:false};users.push(nu);devUsers[did]=em;const rp=new URLSearchParams(window.location.search);const rc=rp.get('ref');if(rc){processReferral(em,rc)}cur=nu;save();an(em,'🎉 Chào mừng!');toast('✅ OK!');enter()}
+function doLogin(){if(!loginCap)return toast('⚠️ CAPTCHA!');const inp=document.getElementById('l-email').value.trim(),pw=document.getElementById('l-pass').value;if(!inp||!pw)return toast('⚠️ Nhập!');let u=null;if((inp===AE||inp==='quyen_admin_la_vo_doi')&&pw===AP){u=users.find(x=>x.e===AE);if(!u){u={e:AE,ph:'0',pw:AP,did:'adm',bal:999999,dtc:0,ltd:'',mtc:0,tm:getM(),pc:{},ban:false,gcu:[],adm:true,fc:0,fw:0,g100:false,ff:0,lbr:false,refCode:'ADMIN01',referredBy:null,referralBonusReceived:true};users.push(u)}}else{u=users.find(x=>(x.e===inp.toLowerCase()||x.e===inp)&&x.pw===pw&&!x.adm)}if(!u)return toast('⚠️ Sai!');if(u.ban)return toast('🚫 Khóa!',5000);const did=getDid();if(!u.adm&&u.did!==did&&devUsers[did]&&devUsers[did]!==u.e)return toast('🚫 TB đã có TK!',5000);if(!u.adm){u.did=did;devUsers[did]=u.e}cur=u;save();an(u.e,'🔓 ĐN!');toast('✅ OK!');enter()}
+function doForgot(){const em=document.getElementById('f-email').value.trim().toLowerCase();if(!em)return;const u=users.find(x=>x.e===em);if(!u)return toast('⚠️ Ko có!');u.pw='kl'+Math.floor(100000+Math.random()*900000);save();toast('📧 MK:'+u.pw,6000);swTab('login')}
+function enter(){document.getElementById('authBox').style.display='none';document.getElementById('app').style.display='block';document.getElementById('sideName').textContent=cur.adm?'👑Admin':cur.e.split('@')[0];document.getElementById('sysNotice').textContent=sys;if(!cur.refCode){cur.refCode=genRefCode(cur.e);save()}if(cur.adm){document.getElementById('adminLink').style.display='flex'}ub();utU();upBadge();rP();goPage('home')}
+function doLogout(){cur=null;localStorage.removeItem('kcur');save();location.reload()}
+
+// ==================== NAV ====================
+function toggleSide(){document.getElementById('sidebar').classList.toggle('active');document.getElementById('overlay').classList.toggle('active')}
+function toggleNotif(){const p=document.getElementById('notifPop');p.classList.toggle('active');if(p.classList.contains('active')){document.getElementById('notifList').innerHTML=(cur?notifs.filter(n=>n.user==='all'||n.user===cur.e).slice(0,20):[]).map(n=>`<div style="background:var(--inp);padding:6px;border-radius:5px;margin-bottom:3px;font-size:10px">${n.msg}</div>`).join('')||'Trống';document.getElementById('badge').classList.remove('show')}}
+function goPage(pg,el){document.querySelectorAll('.main').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.sidebar a').forEach(x=>x.classList.remove('al'));const m={'home':'p-home','tasks':'p-tasks','lb':'p-lb','flip':'p-flip','ref':'p-ref','wd':'p-wd','hist':'p-hist','gc':'p-gc','notif':'p-notif','admin':'p-admin'};if(m[pg])document.getElementById(m[pg]).classList.add('active');if(el)el.classList.add('al');document.getElementById('sidebar').classList.remove('active');document.getElementById('overlay').classList.remove('active');if(pg==='tasks'){utU();rP()}if(pg==='flip')rFlip();if(pg==='lb')rLb();if(pg==='ref')renderRefPage();if(pg==='hist')shHist('all');if(pg==='wd')onWd();if(pg==='notif'){document.getElementById('allNotifs').innerHTML=(cur?notifs.filter(n=>n.user==='all'||n.user===cur.e):[]).map(n=>`<div style="background:var(--inp);padding:6px;border-radius:5px;margin-bottom:3px;font-size:10px">${n.msg}</div>`).join('')||'Trống'}if(pg==='gc')upGc();if(pg==='admin'&&cur?.adm){document.getElementById('adShortLink').value=adminLinks.short||'';document.getElementById('adFinalLink').value=adminLinks.final||'';renderLinkTable()}}
+
+function doTask(){handleTaskButton();}
+function rLb(){const lb=users.filter(u=>!u.adm&&!u.ban&&u.tm===getM()&&(u.mtc||0)>=20);lb.sort((a,b)=>(b.mtc||0)-(a.mtc||0));document.getElementById('lbBody').innerHTML=lb.length?lb.slice(0,10).map((u,i)=>`<tr><td>${i===0?'🥇':i===1?'🥈':''}#${i+1}</td><td>${u.e.split('@')[0]}</td><td>${u.mtc||0}</td></tr>`).join(''):'<tr><td colspan="3">Chưa có ai</td></tr>'}
+function shHist(f){const c=document.getElementById('histList');let fl=hist.filter(h=>h.email===cur.e);if(f==='task')fl=fl.filter(h=>h.type==='task');else if(f==='wd')fl=fl.filter(h=>h.type==='withdraw');c.innerHTML=fl.length?fl.slice(0,50).map(h=>`<div style="background:var(--inp);padding:8px;border-radius:6px;margin-bottom:4px;display:flex;justify-content:space-between;font-size:10px"><div><b>${h.type==='task'?'🔗':h.type==='withdraw'?'💳':'📌'}</b>${h.detail}</div><div style="text-align:right"><span style="color:${h.amount>0?'#22c55e':'#ef4444'}">${h.amount>0?'+':''}${Math.abs(h.amount).toLocaleString()}đ</span><br><span style="color:#64748b;font-size:9px">${h.time}</span></div></div>`).join(''):'<p style="color:#64748b">Chưa có</p>'}
+function startFlip(){if(!cur||cur.ban)return;if(fa)return;const bet=parseInt(document.getElementById('flipBet').value);if((cur.ff||0)>0){cur.ff--;fa=true;fl=false;save();document.getElementById('freeFlips').textContent=cur.ff;rFlip();for(let i=1;i<=5;i++)document.getElementById('fc'+i).style.cursor='pointer';toast('🎫 Miễn phí!');return}if(cur.bal<bet)return toast('⚠️ Ko đủ!');cur.bal-=bet;fa=true;fl=false;save();ub();rFlip();for(let i=1;i<=5;i++)document.getElementById('fc'+i).style.cursor='pointer'}
+function flip(num){if(!fa||fl)return;fl=true;const bet=parseInt(document.getElementById('flipBet').value);const r=gRw();const card=document.getElementById('fc'+num);card.classList.add(r.t==='win'?'win':r.t==='troll'?'troll':'lose');card.innerHTML=`<span style="font-size:22px">${r.i}</span><br><span style="font-size:9px">${r.n}</span>`;card.style.cursor='default';if(r.t==='win'){cur.bal+=r.v;cur.fw=(cur.fw||0)+r.v}cur.fc=(cur.fc||0)+1;if(cur.fc>=100&&!cur.g100){cur.bal+=50000;cur.g100=true;an(cur.e,'🎉100 lần!+50k!');toast('🎉+50k!',4000)}for(let i=1;i<=5;i++){if(i!==num){const or=gRw();const oc=document.getElementById('fc'+i);oc.classList.add(or.t==='win'?'win':or.t==='troll'?'troll':'lose');oc.innerHTML=`<span style="font-size:22px">${or.i}</span><br><span style="font-size:9px">${or.n}</span>`;oc.style.cursor='default'}}save();ub();document.getElementById('freeFlips').textContent=cur.ff||0;setTimeout(()=>{fa=false;document.getElementById('btnFlip').disabled=false},1500)}
+function doGc(){apc(document.getElementById('gcInput').value.trim().toUpperCase());document.getElementById('gcInput').value=''}
+function doGcPage(){apc(document.getElementById('gcPage').value.trim().toUpperCase())}
+function apc(code){if(!cur||cur.adm)return;if(!code)return toast('⚠️ Nhập!');if(!cur.gcu)cur.gcu=[];if(cur.gcu.length)return toast('⚠️ Đã dùng!');const g=codes[code];if(!g||g.used>=g.limit)return toast('⚠️!');cur.bal+=g.reward;cur.gcu.push(code);g.used++;save();ub();upGc();an(cur.e,'🎁+'+g.reward.toLocaleString()+'đ!');toast('🎁+'+g.reward.toLocaleString()+'đ!')}
+function upGc(){const m=cur?.gcu?.length?'⚠️ Đã dùng: '+cur.gcu.join(', '):'✅ Chưa dùng';document.getElementById('gcStatus').textContent=m;document.getElementById('gcPageStatus').textContent=m}
+function onWd(){const m=document.getElementById('wdMethod').value;document.getElementById('wdN').style.display=(m==='robux_real'||m==='robux_cheap')?'none':'block';document.getElementById('wdR').style.display=(m==='robux_real'||m==='robux_cheap')?'block':'none';document.getElementById('rbW').style.display='none';document.getElementById('wdBtn').style.display='block';rbo=false;const l=document.getElementById('wdL');if(cardM.includes(m)){l.textContent='Email';document.getElementById('wdAcc').type='email'}else{l.textContent='STK/SĐT';document.getElementById('wdAcc').type='text'}if(m==='robux_real'){const s=document.getElementById('rbPkg');s.innerHTML='';rbD.real.forEach(p=>{const o=document.createElement('option');o.value=p.p;o.textContent=p.l;s.appendChild(o)})}if(m==='robux_cheap'){const s=document.getElementById('rbPkg');s.innerHTML='';rbD.cheap.forEach(p=>{const o=document.createElement('option');o.value=p.p;o.textContent=p.l;s.appendChild(o)});document.getElementById('rbW').style.display='block';document.getElementById('wdBtn').style.display='none'}}
+function cancelRb(){document.getElementById('wdMethod').value='momo';onWd()}
+function okRb(){rbo=true;document.getElementById('rbW').style.display='none';document.getElementById('wdBtn').style.display='block';toast('⚠️ Đã chấp nhận!')}
+function doWd(){if(!cur||cur.ban)return;const m=document.getElementById('wdMethod').value;const nm={'momo':'MoMo','zalopay':'ZaloPay','bank':'NH','viettel':'Viettel','garena':'Garena','zing':'Zing','robux_real':'Robux','robux_cheap':'Robux Rẻ'};if(m.includes('robux')){if(m==='robux_cheap'&&!rbo)return;const id=document.getElementById('rbId').value.trim();const s=document.getElementById('rbPkg');const p=parseInt(s.value);if(!id||cur.bal<p)return toast('⚠️!');cur.bal-=p;wds.unshift({id:Date.now(),user:cur.e,method:nm[m],account:id,amount:s.options[s.selectedIndex].textContent,price:p,status:'Chờ TT',time:new Date().toLocaleString('vi-VN')})}else{const acc=document.getElementById('wdAcc').value.trim();const amt=parseInt(document.getElementById('wdAmt').value);if(!acc||!amt||amt<20000||cur.bal<amt)return toast('⚠️!');cur.bal-=amt;wds.unshift({id:Date.now(),user:cur.e,method:nm[m],account:acc,amount:amt.toLocaleString()+'đ',price:amt,status:'Chờ TT',time:new Date().toLocaleString('vi-VN')})}save();ub();an(cur.e,'💳 Đã gửi!');toast('✅ Đã gửi!');onWd()}
+function renderLinkTable(){const tbody=document.getElementById('adLinkTable');tbody.innerHTML=Object.keys(plats).map(k=>{const p=plats[k];return`<tr><td><b>${p.n}</b></td><td style="font-size:8px">${p.u}</td><td>${(p.r||10000).toLocaleString()}đ</td></tr>`}).join('')}
+function adSaveLinks(){adminLinks.short=document.getElementById('adShortLink').value.trim();adminLinks.final=document.getElementById('adFinalLink').value.trim();save();toast('✅ Đã lưu!')}
+function sendChat(){if(!cur)return;const t=document.getElementById('chInput').value.trim();if(!t)return;chats.push({email:cur.e,sender:cur.adm?'👑Admin':cur.e.split('@')[0],adm:cur.adm||false,text:t,time:new Date().toLocaleTimeString('vi-VN')});if(chats.length>200)chats.shift();save();document.getElementById('chInput').value='';rChat()}
+function rChat(){const box=document.getElementById('chMsgs');box.innerHTML=chats.length?chats.slice(-30).map(m=>`<div style="display:flex;gap:5px;margin-bottom:4px;flex-direction:${cur&&m.email===cur.e?'row-reverse':'row'}"><div style="width:22px;height:22px;border-radius:50%;background:${m.adm?'#f59e0b':'#3b82f6'};display:flex;align-items:center;justify-content:center;font-size:9px;color:white">${m.adm?'👑':'👤'}</div><div style="background:${cur&&m.email===cur.e?'#3b82f6':'#1e293b'};padding:5px 8px;border-radius:8px;font-size:10px;max-width:70%"><div style="font-size:8px;font-weight:bold;color:#f59e0b">${m.sender}</div><div>${m.text}</div></div></div>`).join(''):'<div style="color:#64748b;font-size:10px">Chưa có tin</div>';box.scrollTop=box.scrollHeight}
+function tgChat(){const b=document.getElementById('chBody'),i=document.getElementById('chIcon');b.style.display=b.style.display==='none'?'block':'none';i.textContent=b.style.display==='none'?'▲':'▼'}
+
+window.onload=function(){
+    if(cur&&!cur.ban){enter()}else if(cur?.ban){cur=null;localStorage.removeItem('kcur');save()}else{document.getElementById('authBox').style.display='flex';document.getElementById('app').style.display='none'}
+    document.getElementById('chBody').style.display='block';
+    setInterval(()=>{if(cur){const nc=JSON.parse(localStorage.getItem('kc')||'[]');if(nc.length!==chats.length){chats=nc;rChat()}}},2000);
+};
+</script>
+</body>
+</html>
